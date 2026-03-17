@@ -1,0 +1,36 @@
+# ArgoCD Application — Deepak Vaida
+# GitOps continuous delivery for MBFS microservices
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mbfs-api
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://gitlab.com/deepak-vaida/mbfs-gitops.git
+    targetRevision: HEAD
+    path: helm/app
+    helm:
+      valueFiles:
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+  revisionHistoryLimit: 5
